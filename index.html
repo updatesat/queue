@@ -731,6 +731,7 @@
         
         .print-footer { display: none; }
         .card-watermark { display: none; }
+        .print-filler { display: none; }
 
         /* ========================================================
            TV DISPLAY / DIGITAL KIOSK MODE STYLES & AUTO-SCROLL
@@ -814,15 +815,15 @@
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             .no-print, .vehicle-meta, .empty-msg, .driver-contact-bar, .pin-btn, [id^="updated-"], .total-wait-badge, .pos-badge, .queue-progress-bar, .filter-chips-container { display: none !important; } 
             
-            html, body { background-color: white !important; color: black !important; height: 100% !important; margin: 0 !important; padding: 0 !important; }
+            html, body { background-color: white !important; color: black !important; height: 289mm !important; max-height: 289mm !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; break-after: avoid !important; page-break-after: avoid !important; }
             body { display: flex !important; flex-direction: column !important; }
             .app-header { border: none; padding: 0; margin-bottom: 5px; position: static; background: transparent !important; }
             
-            .main-content { padding: 0; max-width: 100%; display: flex !important; flex-direction: column !important; flex: 1 !important; }
+            .main-content { padding: 0; max-width: 100%; display: flex !important; flex-direction: column !important; flex: 0 0 auto !important; height: 272mm !important; overflow: hidden !important; }
             
-            .product-grid { display: grid !important; grid-template-columns: repeat(7, 1fr) !important; gap: 2px !important; flex: 1 !important; height: calc(100vh - 75px) !important; } 
+            .product-grid { display: grid !important; grid-template-columns: repeat(7, 1fr) !important; gap: 2px !important; flex: 1 !important; min-height: 0 !important; height: 272mm !important; max-height: 272mm !important; overflow: hidden !important; } 
             
-            .product-card { box-shadow: none !important; border: 1.5px solid #000 !important; border-top: 2.5px solid #000 !important; border-radius: 0; display: flex !important; flex-direction: column !important; position: relative !important; background: white !important; height: 100% !important; } 
+            .product-card { box-shadow: none !important; border: none !important; border-radius: 0; display: flex !important; flex-direction: column !important; position: relative !important; background: white !important; height: 100% !important; } 
             
             .product-card h2 { 
                 font-family: "Times New Roman", Times, serif !important;
@@ -838,9 +839,23 @@
                 color: rgba(0, 0, 0, 0.05) !important; white-space: nowrap; pointer-events: none; z-index: 1; letter-spacing: 2px;
             }
             
-            .vehicle-list { flex: 1 !important; max-height: none !important; height: 100% !important; overflow: visible !important; }
+            .product-card { overflow: hidden !important; }
+            .vehicle-list {
+                flex: 1 !important; max-height: none !important; min-height: 0 !important; height: 100% !important; overflow: hidden !important;
+                content-visibility: visible !important;
+                background: transparent !important;
+                padding: 0.4mm 0 !important;
+            }
             
-            .vehicle-item { padding: 3px 1px !important; border-bottom: 1px solid #000 !important; background: transparent !important; text-align: center !important; }
+            /* Discorectangle (stadium / pill) cells: filled rows and empty placeholder rows */
+            .vehicle-item, .print-filler {
+                box-sizing: border-box !important; height: 5.2mm !important; margin: 0.4mm 1mm !important;
+                display: flex !important; align-items: center !important; justify-content: center !important;
+                padding: 0 2mm !important; border: 1px solid #000 !important; border-radius: 999px !important;
+                background: transparent !important; text-align: center !important; overflow: hidden !important;
+                animation: none !important;
+            }
+            .vehicle-item:last-child { border: 1px solid #000 !important; }
             .vehicle-info > *:not(.vehicle-no-plate) { display: none !important; }
             .vehicle-no-plate { 
                 font-size: 0.45rem !important; 
@@ -858,7 +873,7 @@
             }
             
             .print-footer { 
-                display: flex !important; margin-top: auto !important; padding-top: 5px; border-top: 1px solid #000;
+                display: flex !important; margin-top: 0 !important; height: 14mm !important; max-height: 14mm !important; overflow: hidden !important; padding-top: 2px; border-top: 1px solid #000; box-sizing: border-box !important;
                 align-items: center; justify-content: center; gap: 10px; 
             }
             .print-footer-text { font-size: 0.65rem !important; font-weight: 600 !important; text-align: right; }
@@ -1114,6 +1129,7 @@
                     <div style="display: flex; justify-content: center; align-items: center; width: 100%; position: relative;">
                         ${m}
                         <div style="position: absolute; right: -5px; display: flex; gap: 2px;">
+                            <button class="mini-btn admin-only-inline" onclick="window.deleteAllInBay('${m}')" title="Delete All Vehicles in ${m}" aria-label="Delete all trucks in ${m}">🗑️</button>
                             <button class="mini-btn admin-only-inline" onclick="window.toggleBulkAdd('${m}')" title="Bulk Add Vehicles" aria-label="Bulk add trucks to ${m}">📋</button>
                             <button class="mini-btn admin-only-inline" onclick="window.toggleQuickAdd('${m}')" title="Quick Add Single" aria-label="Quick add truck to ${m}">➕</button>
                         </div>
@@ -2058,6 +2074,48 @@
                 window.showToast("Error clearing loaded vehicles: " + err.message, "error");
             }
         });
+
+        // Print view: pad each bay with empty pill-shaped rows so cells run to the bottom of the page
+        window.addEventListener('beforeprint', () => {
+            MATERIALS.forEach(m => {
+                const list = document.getElementById(`list-${m}`);
+                if (!list) return;
+                for (let i = 0; i < 60; i++) {
+                    const li = document.createElement('li');
+                    li.className = 'print-filler';
+                    list.appendChild(li);
+                }
+            });
+        });
+        window.addEventListener('afterprint', () => {
+            document.querySelectorAll('.print-filler').forEach(el => el.remove());
+        });
+
+        window.deleteAllInBay = async (product) => {
+            const count = (document.getElementById(`list-${product}`) || document).querySelectorAll('.vehicle-item').length;
+            if (count === 0) {
+                return window.showToast(`No vehicles in ${product} bay to delete.`, "info");
+            }
+            if (!confirm(`Delete ALL ${count} vehicles from the ${product} bay? This cannot be undone.`)) return;
+
+            try {
+                const snap = await getDocs(query(queueRef));
+                const docsToDelete = snap.docs.filter(d => d.data().product === product);
+                if (docsToDelete.length === 0) {
+                    return window.showToast(`No vehicles in ${product} bay to delete.`, "info");
+                }
+                // Firestore batches are limited to 500 operations
+                for (let i = 0; i < docsToDelete.length; i += 400) {
+                    const batch = writeBatch(db);
+                    docsToDelete.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+                    await batch.commit();
+                }
+                docsToDelete.forEach(d => logVehicleTimeline(d.data().vehicleNo, `Removed from ${product} bay (delete all)`));
+                window.showToast(`Deleted ${docsToDelete.length} vehicles from ${product} bay.`, "success");
+            } catch (err) {
+                window.showToast("Error deleting vehicles: " + err.message, "error");
+            }
+        };
 
         const presetSelect = document.getElementById('announcementPresetSelect');
         const annInput = document.getElementById('announcementInput');
