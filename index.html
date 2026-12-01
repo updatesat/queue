@@ -815,23 +815,25 @@
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             .no-print, .vehicle-meta, .empty-msg, .driver-contact-bar, .pin-btn, [id^="updated-"], .total-wait-badge, .pos-badge, .queue-progress-bar, .filter-chips-container { display: none !important; } 
             
-            html, body { background-color: white !important; color: black !important; height: 289mm !important; max-height: 289mm !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; break-after: avoid !important; page-break-after: avoid !important; }
+            html, body { background-color: white !important; color: black !important; height: 288mm !important; max-height: 288mm !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
             body { display: flex !important; flex-direction: column !important; }
             .app-header { border: none; padding: 0; margin-bottom: 5px; position: static; background: transparent !important; }
             
-            .main-content { padding: 0; max-width: 100%; display: flex !important; flex-direction: column !important; flex: 0 0 auto !important; height: 272mm !important; overflow: hidden !important; }
+            .main-content { padding: 0; max-width: 100%; display: flex !important; flex-direction: column !important; flex: none !important; height: 274mm !important; min-height: 0 !important; }
+            #siteBlockedAdminBanner, #toast-container, #offlineBanner { display: none !important; }
             
-            .product-grid { display: grid !important; grid-template-columns: repeat(7, 1fr) !important; gap: 2px !important; flex: 1 !important; min-height: 0 !important; height: 272mm !important; max-height: 272mm !important; overflow: hidden !important; } 
+            .product-grid { display: grid !important; grid-template-columns: repeat(7, 1fr) !important; gap: 2px !important; flex: none !important; height: 273mm !important; } 
             
-            .product-card { box-shadow: none !important; border: none !important; border-radius: 0; display: flex !important; flex-direction: column !important; position: relative !important; background: white !important; height: 100% !important; } 
+            .product-card { box-shadow: none !important; border: 1.5px solid #000 !important; border-top: 2.5px solid #000 !important; border-radius: 0; display: flex !important; flex-direction: column !important; position: relative !important; background: white !important; height: 100% !important; } 
             
             .product-card h2 { 
                 font-family: "Times New Roman", Times, serif !important;
-                font-size: 0.95rem !important; font-weight: 900 !important; padding: 6px 1px !important; border-bottom: 1.5px solid #000 !important; background: white !important; color: black !important;
-                display: flex !important; flex-direction: column !important; gap: 3px !important;
+                font-size: 1.5rem !important; line-height: 1.1 !important; letter-spacing: 0.5px !important; font-weight: 900 !important; padding: 0 1px !important; border-bottom: 1.5px solid #000 !important; background: white !important; color: black !important;
+                display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 3px !important;
+                height: 20mm !important; flex: none !important; overflow: hidden !important;
             }
 
-            .stock-badge { display: inline-block !important; font-size: 0.55rem !important; padding: 1px 4px !important; border: 1px solid #000 !important; color: black !important; background: transparent !important; }
+            .stock-badge { display: inline-block !important; font-size: 0.7rem !important; font-weight: 700 !important; padding: 1px 6px !important; border: 1.5px solid #000 !important; color: black !important; background: transparent !important; }
             
             .card-watermark {
                 display: block !important; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(270deg);
@@ -841,7 +843,8 @@
             
             .product-card { overflow: hidden !important; }
             .vehicle-list {
-                flex: 1 !important; max-height: none !important; min-height: 0 !important; height: 100% !important; overflow: hidden !important;
+                display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: repeat(36, minmax(0, 1fr)) !important;
+                flex: 1 1 0 !important; max-height: none !important; min-height: 0 !important; height: auto !important; overflow: hidden !important;
                 content-visibility: visible !important;
                 background: transparent !important;
                 padding: 0.4mm 0 !important;
@@ -849,16 +852,18 @@
             
             /* Discorectangle (stadium / pill) cells: filled rows and empty placeholder rows */
             .vehicle-item, .print-filler {
-                box-sizing: border-box !important; height: 5.2mm !important; margin: 0.4mm 1mm !important;
+                box-sizing: border-box !important; height: auto !important; min-height: 0 !important; margin: 0.4mm 1mm !important;
                 display: flex !important; align-items: center !important; justify-content: center !important;
-                padding: 0 2mm !important; border: 1px solid #000 !important; border-radius: 999px !important;
+                padding: 0 1mm !important; border: 1px solid #000 !important; border-radius: 999px !important;
                 background: transparent !important; text-align: center !important; overflow: hidden !important;
                 animation: none !important;
             }
             .vehicle-item:last-child { border: 1px solid #000 !important; }
+            .vehicle-item.print-hide { display: none !important; }
             .vehicle-info > *:not(.vehicle-no-plate) { display: none !important; }
             .vehicle-no-plate { 
-                font-size: 0.45rem !important; 
+                font-size: 0.62rem !important; 
+                letter-spacing: 0 !important; white-space: nowrap !important; line-height: 1 !important; padding: 0 !important; margin: 0 !important;
                 font-weight: 900 !important; 
                 text-align: center; 
                 color: #000000 !important; 
@@ -873,7 +878,7 @@
             }
             
             .print-footer { 
-                display: flex !important; margin-top: 0 !important; height: 14mm !important; max-height: 14mm !important; overflow: hidden !important; padding-top: 2px; border-top: 1px solid #000; box-sizing: border-box !important;
+                display: flex !important; margin-top: 0 !important; height: 13mm !important; box-sizing: border-box !important; overflow: hidden !important; padding-top: 1mm; border-top: 1px solid #000;
                 align-items: center; justify-content: center; gap: 10px; 
             }
             .print-footer-text { font-size: 0.65rem !important; font-weight: 600 !important; text-align: right; }
@@ -2077,10 +2082,13 @@
 
         // Print view: pad each bay with empty pill-shaped rows so cells run to the bottom of the page
         window.addEventListener('beforeprint', () => {
+            const PRINT_ROWS = 36;
             MATERIALS.forEach(m => {
                 const list = document.getElementById(`list-${m}`);
                 if (!list) return;
-                for (let i = 0; i < 60; i++) {
+                const items = list.querySelectorAll('.vehicle-item');
+                items.forEach((el, i) => { if (i >= PRINT_ROWS) el.classList.add('print-hide'); });
+                for (let i = items.length; i < PRINT_ROWS; i++) {
                     const li = document.createElement('li');
                     li.className = 'print-filler';
                     list.appendChild(li);
@@ -2089,6 +2097,7 @@
         });
         window.addEventListener('afterprint', () => {
             document.querySelectorAll('.print-filler').forEach(el => el.remove());
+            document.querySelectorAll('.print-hide').forEach(el => el.classList.remove('print-hide'));
         });
 
         window.deleteAllInBay = async (product) => {
